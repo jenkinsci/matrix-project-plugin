@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
+  <l:job-subpage>
+    <l:app-bar title="${it.displayName}" />
+    <st:include page="ajaxMatrix.jelly" from="${it.object}" it="${it.object}" />
+  </l:job-subpage>
+</j:jelly>

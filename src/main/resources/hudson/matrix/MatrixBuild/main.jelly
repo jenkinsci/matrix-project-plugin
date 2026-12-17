@@ -24,5 +24,9 @@ THE SOFTWARE.
 
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt" xmlns:p="/lib/hudson/project">
-  <st:include page="ajaxMatrix.jelly" />
+  <!-- the new build page shows the configurations in a card and their own tab -->
+  <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag" />
+  <j:if test="${!newBuildPage}">
+    <st:include page="ajaxMatrix.jelly" />
+  </j:if>
 </j:jelly>
