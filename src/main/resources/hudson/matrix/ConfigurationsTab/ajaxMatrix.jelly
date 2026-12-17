@@ -1,0 +1,4 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler">
+  <st:include page="ajaxMatrix.jelly" from="${it.object}" it="${it.object}" />
+</j:jelly>

@@ -1,0 +1,6 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
+  <l:card title="${it.displayName}" expandable="${it.urlName}">
+    <st:include page="ajaxMatrix.jelly" from="${it.object}" it="${it.object}" />
+  </l:card>
+</j:jelly>
