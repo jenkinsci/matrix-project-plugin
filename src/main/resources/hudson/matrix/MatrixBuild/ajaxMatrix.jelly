@@ -28,6 +28,9 @@ THE SOFTWARE.
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:p="/lib/hudson/matrix-project">
   <l:ajax>
+    <!-- the new build page shows the matrix under a title of its own -->
+    <l:userExperimentalFlag var="newBuildPage" flagClassName="jenkins.model.experimentalflags.NewBuildPageUserExperimentalFlag" />
+    <j:set var="noTitle" value="${noTitle or newBuildPage}" />
     <p:matrix autoRefresh="${it.isBuilding()}">
       <j:set var="b" value="${p.run}" />
       <j:choose>
@@ -35,7 +38,7 @@ THE SOFTWARE.
           <l:icon src="symbol-status-nobuilt" class="icon-md" tooltip="${%Not run}" alt="${%Not run}"/>
         </j:when>
         <j:otherwise>
-          <a href="${p.nearestRunUrl}" class="model-link inside"
+          <a href="${rootURL}/${b.url}" class="model-link inside"
              tooltip="${h.xmlEscape(p.tooltip)} ${it.number!=b.number?(it.isBuilding()?'- pending' : '- skipped'):''}"
              data-tooltip-append-to-parent="true"
              style="${it.number!=b.number?'opacity:0.5':''}">
