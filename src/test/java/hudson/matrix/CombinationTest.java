@@ -31,10 +31,12 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -48,6 +50,23 @@ class CombinationTest {
     private final AxisList axes = new AxisList(
             new Axis("a", "X", "x"),
             new Axis("b", "Y", "y"));
+
+    @Test
+    @Issue("JENKINS-72578")
+    void formatsBuildNameWhenAxesChangeDuringLookup() {
+        AxisList changingAxes = new AxisList();
+        changingAxes.add(new Axis("os", "linux") {
+            @Override
+            public List<String> getValues() {
+                changingAxes.add(new Axis("added", "java21"));
+                return super.getValues();
+            }
+        });
+        changingAxes.add(new Axis("jdk", "java21"));
+
+        Combination combination = new Combination(Map.of("os", "linux", "jdk", "java21"));
+        assertEquals("java21,linux", combination.toCompactString(changingAxes));
+    }
 
     @Test
     void testEval(JenkinsRule j) {

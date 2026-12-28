@@ -207,8 +207,15 @@ public final class Combination extends TreeMap<String,String> implements Compara
         Set<String> nonUniqueAxes = new HashSet<String>();
         Map<String,Axis> axisByValue = new HashMap<String,Axis>();
 
-        for (Axis a : axes) {
-            for (String v : a.getValues()) {
+        // Dynamic axes can change while another build is formatting its display name.
+        for (Axis a : new AxisList(axes)) {
+            if (a == null) {
+                continue;
+            }
+            for (String v : new ArrayList<>(a.getValues())) {
+                if (v == null) {
+                    continue;
+                }
                 Axis old = axisByValue.put(v,a);
                 if(old!=null) {
                     // these two axes have colliding values
