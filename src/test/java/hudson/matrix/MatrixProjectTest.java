@@ -706,7 +706,8 @@ class MatrixProjectTest {
     }
 
     @Test
-    void discardArtifacts() throws Exception {
+    @Issue("JENKINS-58663")
+    void discardArtifactsUnlessParentIsKept() throws Exception {
         MatrixProject p = j.jenkins.createProject(MatrixProject.class, "discarder");
         p.setAxes(new AxisList(new TextAxis("AXIS", "VALUE")));
 
@@ -722,11 +723,20 @@ class MatrixProjectTest {
         });
         p.getPublishersList().add(new ArtifactArchiver("artifact.zip"));
 
+        MatrixBuild keptParent = p.scheduleBuild2(0).get();
+        keptParent.keepLog();
+        MatrixConfiguration configuration = p.getItem("AXIS=VALUE");
+        MatrixRun rotated = configuration.getLastBuild();
         p.scheduleBuild2(0).get();
-        MatrixRun rotated = p.getItem("AXIS=VALUE").getLastBuild();
-        p.scheduleBuild2(0).get();
-        MatrixRun last = p.getItem("AXIS=VALUE").getLastBuild();
+        MatrixRun last = configuration.getLastBuild();
 
+        configuration.logRotate();
+        assertTrue(rotated.isKeepLog());
+        assertThat(rotated.getArtifacts(), hasSize(1));
+
+        keptParent.keepLog(false);
+        assertFalse(rotated.isKeepLog());
+        configuration.logRotate();
         await("Artifacts are discarded").until(rotated::getArtifacts, empty());
         await().until(last::getArtifacts, hasSize(1));
     }
