@@ -23,6 +23,7 @@
  */
 package hudson.matrix;
 
+import edu.umd.cs.findbugs.annotations.CheckForNull;
 import hudson.EnvVars;
 import hudson.FilePath;
 import hudson.model.AbstractBuild;
@@ -125,6 +126,17 @@ public class MatrixRun extends Build<MatrixConfiguration,MatrixRun> {
                 r.put(e.getKey(), e.getValue());
         }
         return r;
+    }
+
+    @Override
+    public @CheckForNull String getWhyKeepLog() {
+        String reason = super.getWhyKeepLog();
+        if (reason != null) {
+            return reason;
+        }
+
+        MatrixBuild parentBuild = getParentBuild();
+        return parentBuild != null && parentBuild.isKeepLog() ? Messages.MatrixRun_ParentBuildKept() : null;
     }
 
     /**
